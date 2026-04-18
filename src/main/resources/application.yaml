@@ -1,0 +1,39 @@
+spring:
+  datasource:
+    # Database Connection
+    url: jdbc:postgresql://localhost:5432/batchdemodb
+    username: postgres
+    password: Temp@123456
+    driver-class-name: org.postgresql.Driver
+
+    # Hikari Connection Pool Settings
+    hikari:
+      pool-name: AML-Hikari-Pool
+      maximum-pool-size: 10          # Adjust based on your server CPU
+      minimum-idle: 5
+      idle-timeout: 30000            # 30 seconds
+      max-lifetime: 1800000          # 30 minutes
+      connection-timeout: 20000      # 20 seconds
+      auto-commit: true
+
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      # Use 'update' for dev, 'validate' or 'none' for production
+      ddl-auto: update
+    show-sql: false                  # Set to true only for debugging
+    properties:
+      hibernate:
+        # CRITICAL for the CSV batching logic we discussed
+        jdbc:
+          batch_size: 500
+        order_inserts: true
+        order_updates: true
+        # Helps in performance for many small operations
+        jdbc.batch_versioned_data: true
+
+  # Set max upload size for those large bank CSVs
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 50MB
